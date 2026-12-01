@@ -1,4 +1,26 @@
-\section{Results and Analysis}
+\section{Analysis}
+
+In the modeled-flip test, Graphene recorded nine flips at thresholds 8 and 16, 
+matching the unprotected profile. It recorded none at 32 or 64, 
+where the baseline also recorded none. 
+Thus this test does not demonstrate improved flip prevention for Graphene under these 
+conditions. In the command-count test, Graphene produced 126 VRRs versus zero in the baseline,
+ while ACT remained at 8,192. Attacker cycles increased from 471,640 to 515,426, about 9.3\%.
+
+PARA recorded nine modeled flips at threshold 8 and zero at 16, 32, and 64. At threshold 16, it was the only individual mitigation with fewer modeled flips than the baseline. Its longer run also allowed more periodic refresh resets in the model, so the test cannot isolate PARA's targeted refresh effect. In the command-count test, PARA recorded 1,664 VRRs and 8,192 ACTs. Attacker cycles rose from 471,640 to 1,042,371, an increase of 121.0\%.
+
+Graphene+PARA produced the same modeled-flip outcomes as PARA and 1,790 VRRs, 126 more than PARA alone. Its attacker cycles were 1,088,521, about 130.8\% above baseline in the second test.
+
+In the modeled-flip test, BlockHammer recorded nine flips at thresholds 8 and 16 and none at 32 or 64, matching the unprotected baseline. It did not show protection at the tested very-low thresholds. In the command-count test it produced zero VRRs, consistent with throttling rather than victim refresh. ACTs fell from 8,192 to 7,349 (10.3\% fewer), and the report recorded 312,314 throttle events. Reads fell from 8,199 to 7,356 while attacker cycles rose from 471,640 to 856,491 (81.6\% higher).
+
+
+\subsection{Mitigation Method Comparison v2.1}
+
+
+\subsection{Version Comparisons}
+
+
+
 The 64-activation tracking setting might be too high to intervene before the artificial 8- and 16-activation flip thresholds. The reported results do not isolate the triggering path, however. A threshold sweep with recorded tracking and refresh decisions is needed before judging the published design~\cite{graphene2020}.
 
 These observations are consistent with both plugins contributing work but do not prove a general additive cost or extra protection. A PARA probability sweep with multiple seeds should report variation as well as mean refresh and latency cost.
@@ -9,57 +31,9 @@ Tables~\ref{tab:flips} and~\ref{tab:commands} show the tradeoff across the two s
 
 Figure~\ref{fig:comparison} shows both studies. The 2.1 plot reports the mean and one standard deviation across available workloads.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.94\linewidth]{figures/figure3_v20.png}\\[-1pt]
-{\small (a) Ramulator 2.0 published results, Figure~3 of Luo et al.~\cite{ramulator20}.}\\[6pt]
-\includegraphics[width=\linewidth]{figures/figure3_v21.png}\\[-1pt]
-{\small (b) Ramulator 2.1 results with address translation disabled.}
-\caption{Normalized weighted speedup versus the RowHammer threshold. In panel (b), Ideal denotes OracleRH. Each Hydra point uses 4 of 25 workloads. RRS uses 18 at threshold 50 and 25 at each higher threshold. The script skips RRS at thresholds 20 and 10. All other points use 25 workloads.}
-\label{fig:comparison}
-\end{figure}
 
 Graphene and TWiCe-Ideal show nearly identical mean performance in the 2.1 run. At threshold 10 their normalized weighted speedups round to 0.490. PARA reaches 0.320 and OracleRH reaches 0.919. The published trend also shows that tighter thresholds reduce performance for Graphene, TWiCe-Ideal, and PARA~\cite{ramulator20}. Hydra reaches 0.586 at threshold 10 on its four available workloads. A comparison on the same workload subset is necessary before ranking Hydra against Graphene. The 2.1 script deliberately skipped the two lowest RRS thresholds. The available summary does not identify why Hydra has only four workloads or why only 18 RRS workloads have results at threshold 50. The curves agree qualitatively with the published trend. A tighter threshold can require more frequent mitigation and leave fewer command slots for ordinary requests. Per-threshold command and stall counts are needed to test that explanation. Exact workload and configuration parity between versions remains unverified. Figure~\ref{fig:summary} shows the underlying run summary.
 
-\noindent
-\begin{minipage}{\linewidth}
-\centering
-\makeatletter
-\def\@captype{figure}
-\makeatother
-\centering
-\begin{minipage}[t]{0.39\linewidth}
-\vspace{0pt}
-\includegraphics[width=\linewidth]{figures/figure3-summary-part1.png}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.39\linewidth}
-\vspace{0pt}
-\includegraphics[width=\linewidth]{figures/figure3-summary-part2.png}
-\end{minipage}
-\caption{Ramulator 2.1 terminal output showing the mean, standard deviation, and workload count for each available mitigation and threshold. The right panel continues the same columns for TWiCe-Ideal.}
-\label{fig:summary}
-\end{minipage}
-\par
-
-\clearpage
-\begin{table}[htbp]
-\centering\small
-\caption{Host wall-clock runtime in seconds, shown as mean / median / sample standard deviation over ten runs.}
-\rowcolors{2}{tablerow}{white}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrr}
-\toprule
-\rowcolor{tableblue}
-\color{white}\bfseries Simulator & \color{white}\bfseries Random & \color{white}\bfseries Stream \\
-\midrule
-Ramulator 1.0 & 45.60 / 45.28 / 1.04 & 27.76 / 28.08 / 1.14 \\
-Ramulator 2.0 & 35.05 / 34.72 / 0.92 & 19.03 / 19.07 / 1.13 \\
-Ramulator 2.1 & 25.65 / 25.54 / 0.28 & 13.80 / 13.83 / 0.90 \\
-DRAMsim2 & 31.40 / 31.41 / 0.42 & 30.37 / 30.06 / 0.81 \\
-DRAMsim3 & 30.74 / 30.67 / 0.19 & 20.64 / 20.60 / 0.14 \\
-\bottomrule
-\end{tabular}}
-\end{table}
 
 Relative to 2.0, Ramulator 2.1 reduced mean runtime by 26.8\% on random and 27.5\% on stream. The 2.0-to-2.1 runtime ratios were 1.37 and 1.38 and stayed the same to two decimal places after removal of the first run. DRAMsim2 and DRAMsim3 both had lower elapsed times than Ramulator 2.0 on the random trace, reversing the published ordering. These reductions describe host runtime, which includes process startup. We did not profile the runs or establish the cause of the reduction. Completion counts, comparable DRAM settings, and equivalent compiler optimization across all builds remain unverified.
 

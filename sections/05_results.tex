@@ -1,0 +1,114 @@
+\section{Results}
+Results are displayed below for the synthetic tests and for the Ramulator version comparisons. All results are obtained on a single Lenovo ThinkPad X13 Yoga Gen 2 laptop with 11th Gen Intel® Core™ i7-1165G7 * 8, 16 GB RAM, and an Ubuntu 24.04.5 LTS Operating System.
+\subsection{Ramulator v2.1 Mitigation Method Comparison}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Modeled bit flips at each threshold and total cycles from Test 1.}
+\label{tab:flips}
+\rowcolors{2}{tablerow}{white}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+\rowcolor{tableblue}
+\color{white}\bfseries Profile & \color{white}\bfseries Flips @8 & \color{white}\bfseries Flips @16 & \color{white}\bfseries Flips @32 & \color{white}\bfseries Flips @64 & \color{white}\bfseries Total cycles \\
+\midrule
+No mitigation & 9 & 9 & 0 & 0 & 471,639 \\
+Graphene & 9 & 9 & 0 & 0 & 514,612 \\
+PARA & 9 & 0 & 0 & 0 & 1,042,370 \\
+Graphene+PARA & 9 & 0 & 0 & 0 & 1,088,584 \\
+BlockHammer & 9 & 9 & 0 & 0 & 538,333 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+In Table~\ref{tab:flips}, the modeled-flip test shows the number of attacking flips that succeeded in the simulated attack. The total cycles column shows the number of cycles it took for the trace to complete. These results do not necessarily indicate that one mitigation technique is better than another in all scenarios as this is a simulated attack with simplified assumptions. The main takeaway from this table is that PARA and Graphene+PARA were the only two mitigation techniques that prevented flips at the 16-activation threshold, while all other techniques allowed flips to occur at that threshold.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Command, timing, and throttle statistics from Test 2.}
+\label{tab:commands}
+\rowcolors{2}{tablerow}{white}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+\rowcolor{tableblue}
+\color{white}\bfseries Profile & \color{white}\bfseries ACT & \color{white}\bfseries VRR & \color{white}\bfseries Reads & \color{white}\bfseries Attacker cycles & \color{white}\bfseries Throttle attempts \\
+\midrule
+No mitigation & 8,192 & 0 & 8,199 & 471,640 & 0 \\
+Graphene & 8,192 & 126 & 8,199 & 515,426 & 0 \\
+PARA & 8,192 & 1,664 & 8,199 & 1,042,371 & 0 \\
+Graphene+PARA & 8,192 & 1,790 & 8,199 & 1,088,521 & 0 \\
+BlockHammer & 7,349 & 0 & 7,356 & 856,491 & 312,314 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:commands} shows the number of row activations (ACT), victim-row refreshes (VRR), reads, attacker cycles, and BlockHammer throttle attempts for each mitigation technique. The test highlights the performance impact of each technique while also showing how each technique affects the number of refreshes and throttle attempts.
+
+
+\subsection{Version Comparisons}
+
+\begin{table*}[!t]
+  \caption{Simulator Runtime and Average Request Throughput}
+  \label{tab:simulator-performance}
+  \centering
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \multirow{2}{*}{\shortstack{\textbf{Simulator}\\
+      \textbf{(gcc-12 -O3)}}}
+      & \multicolumn{2}{c}{\shortstack{\textbf{Runtime (sec)}\\
+        \textbf{min./avg./max.}}}
+      & \multicolumn{2}{c}{\textbf{Avg. Requests/sec}} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+      & \textbf{Random} & \textbf{Stream}
+      & \textbf{Random} & \textbf{Stream} \\
+    \midrule
+    \textbf{Ramulator 2.0} & \textbf{50.3/50.6/51.4}
+      & \textbf{26.1/26.2/26.4} & \textbf{98.8K} & \textbf{190.8K} \\
+    Ramulator 1.0 & 58.2/59.0/62.3   & 31.7/31.9/33.0 & 84.7K & 156.7K \\
+    DRAMsim3      & 51.4/51.7/52.3   & 37.5/37.8/38.6 & 96.7K & 132.3K \\
+    DRAMsim2      & 51.6/51.9/52.4   & 53.7/53.9/54.1 & 96.3K & 92.8K \\
+    USIMM         & 402.9/407.0/410.0 & 31.2/31.3/31.4 & 12.3K & 159.7K \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+Table~\ref{tab:simulator-performance} found by Luo Et al.~\cite{ramulator20} shows the runtime and average request throughput for different simulators acting on the same random and stream traces. 
+
+
+
+\begin{table}[!t]
+  \caption{Simulator Runtimes for Random and Stream Traces}
+  \label{tab:simulator-runtime-comparison}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \multirow{2}{*}{\textbf{Simulator}}
+      & \multicolumn{2}{c}{\textbf{Runtime (sec), min./avg./max.}} \\
+    \cmidrule(l){2-3}
+      & \textbf{Random} & \textbf{Stream} \\
+    \midrule
+    \textbf{Ramulator 2.1} & \textbf{25.4/25.7/26.3} & \textbf{11.7/13.8/15.5} \\
+    Ramulator 2.0          & 34.2/35.0/37.2          & 16.2/19.0/20.5 \\
+    Ramulator 1.0          & 44.8/45.6/48.3          & 24.6/27.8/28.4 \\
+    DRAMsim3              & 30.5/30.7/31.0          & 20.5/20.6/21.0 \\
+    DRAMsim2              & 30.7/31.4/32.2          & 29.7/30.4/32.5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:simulator-runtime-comparison} is a recreation of Luo Et al.'s Table~I~\cite{ramulator20} with the addition of Ramulator 2.1 and removal of USIMM as that was not publicly available. Ramulator 2.1 is added to the table to show the performance improvements over Ramulator 2.0 and other simulators. The traces used are the same as those used in Table~\ref{tab:simulator-performance} so the average request throughput is not reported here as that is encompassed in the runtime measurements. 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/figure3_v20.png}\\[-1pt]
+{\small (a) Ramulator 2.0 published results, Figure~3 of Luo et al.~\cite{ramulator20}.}\\[6pt]
+\includegraphics[width=\linewidth]{figures/figure3_v21.png}\\[-1pt]
+{\small (b) Ramulator 2.1 results with address translation disabled.}
+\caption{Normalized weighted speedup versus the RowHammer threshold. In panel (b), Ideal denotes OracleRH. Each Hydra point uses 4 of 25 workloads. RRS uses 18 at threshold 50 and 25 at each higher threshold. The script skips RRS at thresholds 20 and 10. All other points use 25 workloads.}
+\label{fig:comparison}
+\end{figure}
+
+Figure~\ref{fig:comparison} shows the normalized weighted speedup versus the RowHammer threshold for both Ramulator 2.0 and 2.1. One limitation in the results is the number of workloads used for RRS and Hydra as the configured max runtime (1 hour) was exceeded or another condition prevented completion.
+
