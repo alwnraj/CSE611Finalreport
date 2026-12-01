@@ -1,6 +1,29 @@
 \section{Methodology}
-Test 1 uses nine double-sided row pairs and assigns one modeled vulnerable bit per victim row. It evaluates flip thresholds of 8, 16, 32, and 64 neighboring activations. The model clears a victim's disturbance counter on a victim-row refresh (VRR). An all-bank refresh command (\texttt{REFab}) clears every victim counter in the refreshed rank. Test 2 uses a different access pattern across nine consecutive rows. It records activation commands (ACT), VRRs, reads, attacker cycles, and BlockHammer throttle attempts. Compare cycle values within each test because the traces and cycle metrics differ.
 
-The published Ramulator 2.0 study evaluated six mitigation policies on 25 four-core workloads assembled from SPEC CPU2006 and CPU2017 traces~\cite{ramulator20}. Its ideal policy stayed close to baseline. The authors reported that Randomized Row-Swap (RRS) could not make progress below a threshold of 50 because swaps triggered further swaps. Our Ramulator 2.1 study follows the same nine-point threshold sweep from 5,000 to 10. It uses SimpleO3 with four traces per workload and disables address translation. For each workload, it sums the per-core IPC ratios relative to solo execution to calculate weighted speedup. It divides that sum by the weighted speedup for the same workload with no mitigation. A normalized value of 1.0 equals baseline performance.
+The methodology is divided into three experiments: RowHammer mitigation testing, multicore workload performance testing, and runtime testing. Each experiment measures a different aspect of the memory system or simulation environment.
 
-The runtime benchmark follows the structure of Table~I in Luo et al.~\cite{ramulator20}. It uses random and streaming traces with five million requests per trace and a 4:1 read-to-write ratio. It measures elapsed wall-clock time over ten runs per simulator and trace, including process startup. The benchmark adds Ramulator 2.1 and omits USIMM.
+\subsection{Synthetic RowHammer Mitigation Testing}
+
+The synthetic experiments were conducted using Ramulator 2.1 with the DDR4-VRR memory model, DDR4 8Gb x8 organization, 2400R timing, one rank, FR-FCFS scheduling, all-bank refresh, an open-row policy, and RoBaRaCoCh address mapping. The BHO3 frontend was configured with one core, a 64 KB last-level cache, 16 miss status holding registers (MSHRs), no address translation, and a simulation limit of 2,000,000 cycles~\cite{ramulator611}.
+
+Five configurations were evaluated: no mitigation, Graphene, PARA, Graphene+PARA, and BlockHammer. Graphene was configured with 64 table entries, an activation threshold of 64, and a reset period of 1,000,000 ns. PARA used a probability parameter of 0.2 and a random seed of 142. BlockHammer used a Bloom filter counter threshold of 16 and a design threshold parameter of 4,096.
+
+The first test measured modeled bit flips across disturbance thresholds of 8, 16, 32, and 64. A victim model was used to track disturbance caused by neighboring row activations. Once a victim counter reached the configured threshold, a bit flip was recorded. Victim-row refreshes reset the corresponding counter, while all-bank refresh commands reset the counters within the refreshed rank.
+
+The second test used a separate synthetic memory access trace to measure activation commands, victim-row refreshes, reads, attacker cycles, and throttle attempts. Both tests used the configuration without mitigation as a baseline.
+
+\subsection{Multicore Workload Performance Testing}
+
+The multicore experiment was based on Figure 3 of the Ramulator 2.0 paper~\cite{ramulator20}. The experiment evaluated Graphene, PARA, Hydra, TWiCe-Ideal, Randomized Row-Swap (RRS), and OracleRH across nine RowHammer thresholds ranging from 5,000 to 10.
+
+The experiment was designed around 25 four-core workloads using the SimpleO3 frontend with address translation disabled. Weighted speedup was calculated using the instructions per cycle (IPC) of each core relative to its standalone execution. The resulting weighted speedup was then normalized against the workload without mitigation.
+
+The mean and standard deviation were calculated across the available workloads for each mitigation and threshold. Workload completion counts were also recorded to account for incomplete experiments. Disabling address translation represents a difference from the original experiment, limiting the comparison between the two simulator versions.
+
+\subsection{Simulator Runtime Testing}
+
+The runtime experiment was based on Table I of the Ramulator 2.0 paper~\cite{ramulator20}. The existing performance comparison scripts were adapted to include Ramulator 2.1 alongside Ramulator 1.0, Ramulator 2.0, DRAMsim2, and DRAMsim3. USIMM was excluded because the required software artifact was unavailable.
+
+Each simulator was tested using random and streaming memory access traces containing five million requests with a read-to-write ratio of 4:1. Each simulator and trace combination was executed ten times, resulting in 100 simulation runs.
+
+The simulations were conducted on a Lenovo ThinkPad X13 Yoga Gen 2 with an Intel Core i7-1165G7 processor and 16 GB of RAM. A Python script measured elapsed wall-clock time from process initiation to completion. This measurement included simulator initialization, trace loading, and simulation execution. The collected results were stored in CSV files for statistical analysis and comparison between simulators.
