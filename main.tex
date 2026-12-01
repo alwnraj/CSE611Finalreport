@@ -14,6 +14,7 @@
 \titlespacing*{\section}{0pt}{12pt}{5pt}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{7pt}
+\setlength{\emergencystretch}{1em}
 \begin{document}
 \begin{center}
 {\LARGE\color{reportblue} CSE 611 -- Computer Architecture Final Report\par}
@@ -27,7 +28,9 @@ RowHammer Mitigation / Ramulator 2.1\par
 \section{Introduction}
 Modern DRAM stores data in dense rows. Repeatedly activating an aggressor row can accelerate charge loss in adjacent victim rows, potentially corrupting data without a direct write~\cite{kim2014}. RowHammer susceptibility varies by device, and lower disturbance thresholds make defenses more demanding~\cite{revisiting2020}. RISC-H demonstrated bit flips on a physical RISC-V platform, but its activation behavior depends on the processor and memory controller~\cite{risch2024}.
 
-We evaluate how Graphene, PARA, and BlockHammer trade modeled RowHammer protection for refresh activity, throttling, and execution time. We also compare the simulated workload overhead in Ramulator 2.1 with the trends in Figure~3 of the Ramulator 2.0 paper~\cite{ramulator20,ramulator21,ramulatorrepo}. The experiments use a simulator frontend and have no verified RISC-V trace provenance.
+We use Ramulator 2.1 to measure how Graphene, PARA, and BlockHammer affect modeled bit flips, memory commands, and attacker cycles. In a separate multicore study, we compare mitigation overhead with the trends in Figure~3 of the Ramulator 2.0 paper. A third benchmark follows that paper's Table~I and measures the simulator's host wall-clock runtime~\cite{ramulator20}.
+
+Ramulator models DRAM commands, timing, and memory-controller policies at the cycle level. Ramulator 2.1 expands DRAM and controller support and adds Python-based configuration and validation tools~\cite{ramulator21,ramulatorrepo}. The experiments use simulation. They do not measure physical memory errors or establish RISC-V-specific behavior.
 
 % The source PDF does not attribute individual contributions. Add a verified
 % contribution summary here before submission. A signed cover page is also required.
@@ -63,7 +66,8 @@ The configured Bloom-filter counter threshold was 16 and the design parameter wa
 \section{Synthetic Test Results}
 \begin{table}[htbp]
 \centering\small
-\caption{Synthetic modeled flip counts and total cycles from Test 1.}
+\caption{Modeled bit flips at each threshold and total cycles from Test 1.}
+\label{tab:flips}
 \rowcolors{2}{tablerow}{white}
 \begin{tabular}{lrrrrr}
 \toprule
@@ -82,6 +86,7 @@ BlockHammer & 9 & 9 & 0 & 0 & 538,333 \\
 \begin{table}[htbp]
 \centering\small
 \caption{Command, timing, and throttle statistics from Test 2.}
+\label{tab:commands}
 \rowcolors{2}{tablerow}{white}
 \begin{tabular}{lrrrrr}
 \toprule
@@ -97,8 +102,10 @@ BlockHammer & 7,349 & 0 & 7,356 & 856,491 & 312,314 \\
 \end{tabular}
 \end{table}
 
+Tables~\ref{tab:flips} and~\ref{tab:commands} show the tradeoff across the two synthetic traces. At a flip threshold of 16, PARA and Graphene+PARA both recorded zero modeled flips. Adding Graphene to PARA increased victim-row refreshes from 1,664 to 1,790 and attacker-cycle overhead from 121.0\% to 130.8\%. It did not reduce the modeled flip count further in this configuration. BlockHammer completed fewer activations than the baseline, so its cycle overhead compares runs that completed different amounts of work.
+
 \section{Multicore Mitigation Overhead}
-The Ramulator 2.1 study follows the threshold sweep in Figure~3 of Luo et al.~\cite{ramulator20}. The experiment script uses the SimpleO3 frontend with four traces per workload and disables address translation. It evaluates thresholds from 5,000 down to 10. For each workload, it sums the per-core IPC ratios relative to solo execution to calculate weighted speedup. It divides that sum by the weighted speedup for the same workload with no mitigation. A normalized value of 1.0 equals baseline performance. Figure~\ref{fig:comparison} shows both studies. The 2.1 plot reports the mean and one standard deviation across available workloads.
+The published Ramulator 2.0 study evaluated six mitigation policies on 25 four-core workloads assembled from SPEC CPU2006 and CPU2017 traces~\cite{ramulator20}. Its ideal policy stayed close to baseline. The authors reported that Randomized Row-Swap (RRS) could not make progress below a threshold of 50 because swaps triggered further swaps. Our Ramulator 2.1 study follows the same nine-point threshold sweep from 5,000 to 10. It uses SimpleO3 with four traces per workload and disables address translation. For each workload, it sums the per-core IPC ratios relative to solo execution to calculate weighted speedup. It divides that sum by the weighted speedup for the same workload with no mitigation. A normalized value of 1.0 equals baseline performance. Figure~\ref{fig:comparison} shows both studies. The 2.1 plot reports the mean and one standard deviation across available workloads.
 
 \begin{figure}[htbp]
 \centering
@@ -110,8 +117,29 @@ The Ramulator 2.1 study follows the threshold sweep in Figure~3 of Luo et al.~\c
 \label{fig:comparison}
 \end{figure}
 
-Graphene and TWiCe-Ideal show nearly identical mean performance in the 2.1 run. At threshold 10 their normalized weighted speedups round to 0.490. PARA reaches 0.320 and OracleRH reaches 0.919. The published trend also shows that tighter thresholds reduce performance for Graphene, TWiCe-Ideal, and PARA~\cite{ramulator20}. Hydra reaches 0.586 at threshold 10 on its four available workloads. A comparison on the same workload subset is necessary before ranking Hydra against Graphene. The available run summary does not identify the cause of missing Hydra and RRS results. Exact workload parity and configuration parity between simulator versions remain unverified. Figure~\ref{fig:summary} shows the underlying run summary.
+Graphene and TWiCe-Ideal show nearly identical mean performance in the 2.1 run. At threshold 10 their normalized weighted speedups round to 0.490. PARA reaches 0.320 and OracleRH reaches 0.919. The published trend also shows that tighter thresholds reduce performance for Graphene, TWiCe-Ideal, and PARA~\cite{ramulator20}. Hydra reaches 0.586 at threshold 10 on its four available workloads. A comparison on the same workload subset is necessary before ranking Hydra against Graphene. The 2.1 script deliberately skipped the two lowest RRS thresholds. The available summary does not identify why Hydra has only four workloads or why only 18 RRS workloads have results at threshold 50. The curves agree qualitatively with the published trend. A tighter threshold can require more frequent mitigation and leave fewer command slots for ordinary requests. Per-threshold command and stall counts are needed to test that explanation. Exact workload and configuration parity between versions remains unverified. Figure~\ref{fig:summary} shows the underlying run summary.
 
+\noindent
+\begin{minipage}{\linewidth}
+\centering
+\makeatletter
+\def\@captype{figure}
+\makeatother
+\centering
+\begin{minipage}[t]{0.39\linewidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{images/figure3-summary-part1.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.39\linewidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{images/figure3-summary-part2.png}
+\end{minipage}
+\caption{Ramulator 2.1 terminal output showing the mean, standard deviation, and workload count for each available mitigation and threshold. The right panel continues the same columns for TWiCe-Ideal.}
+\label{fig:summary}
+\end{minipage}
+\par
+
+\clearpage
 \section{Simulator Runtime}
 The runtime benchmark follows the structure of Table~I in Luo et al.~\cite{ramulator20}. It uses random and streaming traces with five million requests per trace and a 4:1 read-to-write ratio. It measures elapsed wall-clock time over ten runs per simulator and trace, including process startup. The benchmark adds Ramulator 2.1 and omits USIMM.
 
@@ -133,20 +161,18 @@ DRAMsim3 & 30.74 / 30.67 / 0.19 & 20.64 / 20.60 / 0.14 \\
 \end{tabular}
 \end{table}
 
-Relative to 2.0, Ramulator 2.1 reduced mean runtime by 26.8\% on random and 27.5\% on stream. The 2.0-to-2.1 runtime ratios were 1.37 and 1.38 and stayed the same to two decimal places after removal of the first run. DRAMsim2 and DRAMsim3 both had lower elapsed times than Ramulator 2.0 on the random trace, reversing the published ordering. The timing data establish elapsed runtime. Completion counts, comparable DRAM settings, and equivalent compiler optimization across all builds remain unverified.
+Relative to 2.0, Ramulator 2.1 reduced mean runtime by 26.8\% on random and 27.5\% on stream. The 2.0-to-2.1 runtime ratios were 1.37 and 1.38 and stayed the same to two decimal places after removal of the first run. DRAMsim2 and DRAMsim3 both had lower elapsed times than Ramulator 2.0 on the random trace, reversing the published ordering. These reductions describe host runtime, which includes process startup. We did not profile the runs or establish the cause of the reduction. Completion counts, comparable DRAM settings, and equivalent compiler optimization across all builds remain unverified.
 
 \section{Interpretation and Limitations}
-The modeled flip thresholds of 8--64 are synthetic. The rank-wide counter reset on every all-bank refresh gives modeled victim rows more frequent resets than individual rows receive in physical DRAM. The unprotected model recorded zero flips at thresholds 32 and 64 under those assumptions. At threshold 16, both PARA configurations recorded zero flips, but their longer executions could give the model more time to clear counters through periodic refresh. The results do not establish how much of the reduction came from the VRRs. Among individual mitigations, PARA incurred the most VRRs and the most cycles in the command-count test. Graphene had less cycle overhead and matched the baseline flip counts. BlockHammer reduced completed activations and reads and also matched the baseline flip counts.
-
-\section{Next Experiments}
-For the synthetic tests, evaluate single-sided access, multiple intensities, and benign co-runners. Repeat the tests across more mitigation settings and PARA seeds. Compare fixed-time and fixed-work results, and measure how much the model's periodic resets contribute to the observed flip counts. For the multicore results, archive the workload manifest, simulator revision, configuration, per-workload results, and run status logs. Compare versions on matched workloads and settings. A RISC-V-specific conclusion requires traces or a verified simulation path for that architecture.
+The modeled flip counts depend on the synthetic thresholds and the refresh assumptions. Each all-bank refresh clears all modeled victim counters in the rank. This gives the model more frequent counter resets than individual rows receive in physical DRAM. The unprotected model recorded zero flips at thresholds 32 and 64. At threshold 16, both PARA configurations recorded zero modeled flips. Because these runs took longer, additional periodic resets may have contributed alongside targeted refreshes.
 
 \section{Conclusion}
 The synthetic experiments show three distinct mitigation costs. Graphene issued targeted refreshes, PARA incurred the largest refresh and runtime cost among individual mitigations, and BlockHammer throttled requests without issuing VRRs. In the multicore study, Graphene, TWiCe-Ideal, and PARA showed a decline in normalized weighted speedup as the threshold fell, in qualitative agreement with the published results. In the host runtime benchmark, Ramulator 2.1 had the lowest mean elapsed time for both traces.
 
+{\small
 \begin{thebibliography}{9}
 \bibitem{ramulator20} H. Luo et al., Ramulator 2.0: A Modern, Modular, and Extensible DRAM Simulator, \emph{IEEE Computer Architecture Letters}, vol. 23, no. 1, 2024. \url{https://doi.org/10.1109/LCA.2023.3333759}.
-\bibitem{ramulator21} H. Luo et al., Ramulator 2.1: A Composable Memory System Simulator for Modern DRAM Systems, arXiv:2606.13844, 2026. \url{https://arxiv.org/abs/2606.13844}.
+\bibitem{ramulator21} H. Luo et al., Ramulator 2.1: A Composable Memory System Simulator for Modern DRAM Systems, \emph{Proceedings of the 40th ACM International Conference on Supercomputing Workshops}, pp. 173--179, 2026. \url{https://doi.org/10.1145/3774895.3820148}.
 \bibitem{kim2014} Y. Kim et al., Flipping Bits in Memory Without Accessing Them: An Experimental Study of DRAM Disturbance Errors, \emph{ISCA}, 2014. \url{https://www.istc-cc.cmu.edu/publications/papers/2014/kim-isca14.pdf}.
 \bibitem{graphene2020} Y. Park et al., Graphene: Strong yet Lightweight Row Hammer Protection, \emph{MICRO}, 2020. \url{https://www.microarch.org/micro53/papers/738300a001.pdf}.
 \bibitem{blockhammer2021} A. G. Yaglikci et al., BlockHammer: Preventing RowHammer at Low Cost by Blacklisting Rapidly-Accessed DRAM Rows, \emph{HPCA}, 2021. \url{https://ghose.cs.illinois.edu/papers/21hpca_blockhammer.pdf}.
@@ -155,21 +181,6 @@ The synthetic experiments show three distinct mitigation costs. Graphene issued 
 \bibitem{ramulatorrepo} CMU SAFARI, Ramulator 2.x source repository. \url{https://github.com/CMU-SAFARI/ramulator2}.
 \bibitem{projecttests} CSE 611 project, Ramulator 2.1 synthetic mitigation tests, revision \texttt{d2d7ddc}. \url{https://github.com/JacobNance142/ramulator2-611/commit/d2d7ddc}.
 \end{thebibliography}
+}
 
-\clearpage
-\appendix
-\section{Appendix. Multicore Run Summary}
-\begin{figure}[htbp]
-\centering
-\begin{minipage}[t]{0.47\linewidth}
-\vspace{0pt}
-\includegraphics[width=\linewidth]{images/figure3-summary-part1.png}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.47\linewidth}
-\vspace{0pt}
-\includegraphics[width=\linewidth]{images/figure3-summary-part2.png}
-\end{minipage}
-\caption{Ramulator 2.1 terminal output showing the mean, standard deviation, and workload count for each available mitigation and threshold. The right panel continues the same columns for TWiCe-Ideal.}
-\label{fig:summary}
-\end{figure}
 \end{document}
