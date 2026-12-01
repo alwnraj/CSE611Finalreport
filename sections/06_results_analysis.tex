@@ -1,0 +1,66 @@
+\section{Results and Analysis}
+The 64-activation tracking setting might be too high to intervene before the artificial 8- and 16-activation flip thresholds. The reported results do not isolate the triggering path, however. A threshold sweep with recorded tracking and refresh decisions is needed before judging the published design~\cite{graphene2020}.
+
+These observations are consistent with both plugins contributing work but do not prove a general additive cost or extra protection. A PARA probability sweep with multiple seeds should report variation as well as mean refresh and latency cost.
+
+The configured Bloom-filter counter threshold was 16 and the design parameter was 4,096, whereas the flip model counted disturbance from both neighbors and used thresholds as low as 8. These thresholds measure different quantities. The settings do not establish protection for those modeled limits. The \texttt{llc\_mshr\_blacklisted} statistic counts rejected LLC access attempts, which can include retries of the same request. The lower completed work also limits comparisons based on runtime alone.
+
+Tables~\ref{tab:flips} and~\ref{tab:commands} show the tradeoff across the two synthetic traces. At a flip threshold of 16, PARA and Graphene+PARA both recorded zero modeled flips. Adding Graphene to PARA increased victim-row refreshes from 1,664 to 1,790 and attacker-cycle overhead from 121.0\% to 130.8\%. It did not reduce the modeled flip count further in this configuration. BlockHammer completed fewer activations than the baseline, so its cycle overhead compares runs that completed different amounts of work.
+
+Figure~\ref{fig:comparison} shows both studies. The 2.1 plot reports the mean and one standard deviation across available workloads.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/figure3_v20.png}\\[-1pt]
+{\small (a) Ramulator 2.0 published results, Figure~3 of Luo et al.~\cite{ramulator20}.}\\[6pt]
+\includegraphics[width=\linewidth]{figures/figure3_v21.png}\\[-1pt]
+{\small (b) Ramulator 2.1 results with address translation disabled.}
+\caption{Normalized weighted speedup versus the RowHammer threshold. In panel (b), Ideal denotes OracleRH. Each Hydra point uses 4 of 25 workloads. RRS uses 18 at threshold 50 and 25 at each higher threshold. The script skips RRS at thresholds 20 and 10. All other points use 25 workloads.}
+\label{fig:comparison}
+\end{figure}
+
+Graphene and TWiCe-Ideal show nearly identical mean performance in the 2.1 run. At threshold 10 their normalized weighted speedups round to 0.490. PARA reaches 0.320 and OracleRH reaches 0.919. The published trend also shows that tighter thresholds reduce performance for Graphene, TWiCe-Ideal, and PARA~\cite{ramulator20}. Hydra reaches 0.586 at threshold 10 on its four available workloads. A comparison on the same workload subset is necessary before ranking Hydra against Graphene. The 2.1 script deliberately skipped the two lowest RRS thresholds. The available summary does not identify why Hydra has only four workloads or why only 18 RRS workloads have results at threshold 50. The curves agree qualitatively with the published trend. A tighter threshold can require more frequent mitigation and leave fewer command slots for ordinary requests. Per-threshold command and stall counts are needed to test that explanation. Exact workload and configuration parity between versions remains unverified. Figure~\ref{fig:summary} shows the underlying run summary.
+
+\noindent
+\begin{minipage}{\linewidth}
+\centering
+\makeatletter
+\def\@captype{figure}
+\makeatother
+\centering
+\begin{minipage}[t]{0.39\linewidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/figure3-summary-part1.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.39\linewidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/figure3-summary-part2.png}
+\end{minipage}
+\caption{Ramulator 2.1 terminal output showing the mean, standard deviation, and workload count for each available mitigation and threshold. The right panel continues the same columns for TWiCe-Ideal.}
+\label{fig:summary}
+\end{minipage}
+\par
+
+\clearpage
+\begin{table}[htbp]
+\centering\small
+\caption{Host wall-clock runtime in seconds, shown as mean / median / sample standard deviation over ten runs.}
+\rowcolors{2}{tablerow}{white}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrr}
+\toprule
+\rowcolor{tableblue}
+\color{white}\bfseries Simulator & \color{white}\bfseries Random & \color{white}\bfseries Stream \\
+\midrule
+Ramulator 1.0 & 45.60 / 45.28 / 1.04 & 27.76 / 28.08 / 1.14 \\
+Ramulator 2.0 & 35.05 / 34.72 / 0.92 & 19.03 / 19.07 / 1.13 \\
+Ramulator 2.1 & 25.65 / 25.54 / 0.28 & 13.80 / 13.83 / 0.90 \\
+DRAMsim2 & 31.40 / 31.41 / 0.42 & 30.37 / 30.06 / 0.81 \\
+DRAMsim3 & 30.74 / 30.67 / 0.19 & 20.64 / 20.60 / 0.14 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Relative to 2.0, Ramulator 2.1 reduced mean runtime by 26.8\% on random and 27.5\% on stream. The 2.0-to-2.1 runtime ratios were 1.37 and 1.38 and stayed the same to two decimal places after removal of the first run. DRAMsim2 and DRAMsim3 both had lower elapsed times than Ramulator 2.0 on the random trace, reversing the published ordering. These reductions describe host runtime, which includes process startup. We did not profile the runs or establish the cause of the reduction. Completion counts, comparable DRAM settings, and equivalent compiler optimization across all builds remain unverified.
+
+The modeled flip counts depend on the synthetic thresholds and the refresh assumptions. Each all-bank refresh clears all modeled victim counters in the rank. This gives the model more frequent counter resets than individual rows receive in physical DRAM. The unprotected model recorded zero flips at thresholds 32 and 64. At threshold 16, both PARA configurations recorded zero modeled flips. Because these runs took longer, additional periodic resets may have contributed alongside targeted refreshes.

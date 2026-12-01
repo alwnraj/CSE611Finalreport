@@ -1,0 +1,48 @@
+\section{Experimental Evaluation}
+In the modeled-flip test, Graphene recorded nine flips at thresholds 8 and 16, matching the unprotected profile. It recorded none at 32 or 64, where the baseline also recorded none. Thus this test does not demonstrate improved flip prevention for Graphene under these conditions. In the command-count test, Graphene produced 126 VRRs versus zero in the baseline, while ACT remained at 8,192. Attacker cycles increased from 471,640 to 515,426, about 9.3\%.
+
+PARA recorded nine modeled flips at threshold 8 and zero at 16, 32, and 64. At threshold 16, it was the only individual mitigation with fewer modeled flips than the baseline. Its longer run also allowed more periodic refresh resets in the model, so the test cannot isolate PARA's targeted refresh effect. In the command-count test, PARA recorded 1,664 VRRs and 8,192 ACTs. Attacker cycles rose from 471,640 to 1,042,371, an increase of 121.0\%.
+
+Graphene+PARA produced the same modeled-flip outcomes as PARA and 1,790 VRRs, 126 more than PARA alone. Its attacker cycles were 1,088,521, about 130.8\% above baseline in the second test.
+
+In the modeled-flip test, BlockHammer recorded nine flips at thresholds 8 and 16 and none at 32 or 64, matching the unprotected baseline. It did not show protection at the tested very-low thresholds. In the command-count test it produced zero VRRs, consistent with throttling rather than victim refresh. ACTs fell from 8,192 to 7,349 (10.3\% fewer), and the report recorded 312,314 throttle events. Reads fell from 8,199 to 7,356 while attacker cycles rose from 471,640 to 856,491 (81.6\% higher).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Modeled bit flips at each threshold and total cycles from Test 1.}
+\label{tab:flips}
+\rowcolors{2}{tablerow}{white}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+\rowcolor{tableblue}
+\color{white}\bfseries Profile & \color{white}\bfseries Flips @8 & \color{white}\bfseries Flips @16 & \color{white}\bfseries Flips @32 & \color{white}\bfseries Flips @64 & \color{white}\bfseries Total cycles \\
+\midrule
+No mitigation & 9 & 9 & 0 & 0 & 471,639 \\
+Graphene & 9 & 9 & 0 & 0 & 514,612 \\
+PARA & 9 & 0 & 0 & 0 & 1,042,370 \\
+Graphene+PARA & 9 & 0 & 0 & 0 & 1,088,584 \\
+BlockHammer & 9 & 9 & 0 & 0 & 538,333 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Command, timing, and throttle statistics from Test 2.}
+\label{tab:commands}
+\rowcolors{2}{tablerow}{white}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+\rowcolor{tableblue}
+\color{white}\bfseries Profile & \color{white}\bfseries ACT & \color{white}\bfseries VRR & \color{white}\bfseries Reads & \color{white}\bfseries Attacker cycles & \color{white}\bfseries Throttle attempts \\
+\midrule
+No mitigation & 8,192 & 0 & 8,199 & 471,640 & 0 \\
+Graphene & 8,192 & 126 & 8,199 & 515,426 & 0 \\
+PARA & 8,192 & 1,664 & 8,199 & 1,042,371 & 0 \\
+Graphene+PARA & 8,192 & 1,790 & 8,199 & 1,088,521 & 0 \\
+BlockHammer & 7,349 & 0 & 7,356 & 856,491 & 312,314 \\
+\bottomrule
+\end{tabular}}
+\end{table}

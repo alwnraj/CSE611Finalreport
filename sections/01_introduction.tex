@@ -1,0 +1,9 @@
+\section{Introduction}
+Modern DRAM stores data in dense rows. Repeatedly activating an aggressor row can accelerate charge loss in adjacent victim rows, potentially corrupting data without a direct write~\cite{kim2014}. RowHammer susceptibility varies by device, and lower disturbance thresholds make defenses more demanding~\cite{revisiting2020}. RISC-H demonstrated bit flips on a physical RISC-V platform, but its activation behavior depends on the processor and memory controller~\cite{risch2024}.
+
+We use Ramulator 2.1 to measure how Graphene, PARA, and BlockHammer affect modeled bit flips, memory commands, and attacker cycles. In a separate multicore study, we compare mitigation overhead with the trends in Figure~3 of the Ramulator 2.0 paper. A third benchmark follows that paper's Table~I and measures the simulator's host wall-clock runtime~\cite{ramulator20}.
+
+Ramulator models DRAM commands, timing, and memory-controller policies at the cycle level. Ramulator 2.1 expands DRAM and controller support and adds Python-based configuration and validation tools~\cite{ramulator21,ramulatorrepo}. The experiments use simulation. They do not measure physical memory errors or establish RISC-V-specific behavior.
+
+% The source PDF does not attribute individual contributions. Add a verified
+% contribution summary here before submission. A signed cover page is also required.

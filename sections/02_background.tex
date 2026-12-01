@@ -1,0 +1,6 @@
+\section{Background and Related Work}
+Graphene uses a compact frequent-item tracking algorithm to identify often-activated rows and trigger preventive refresh, avoiding a full counter for every DRAM row~\cite{graphene2020}. In the team's configuration, it had 64 tracking entries and a 64-activation threshold.
+
+PARA probabilistically refreshes rows adjacent to an aggressor row. It avoids a dedicated per-row activation table, but protection and overhead depend on refresh probability and the assumed disturbance threshold~\cite{kim2014}. The team used probability 0.2 and seed 142. One seed is a reproducible example, not an estimate of expected behavior.
+
+BlockHammer tracks rapidly activated rows with counting Bloom filters and delays requests when continued activation would exceed its modeled safe rate. Its published design also addresses the impact of an attacker on benign co-runners~\cite{blockhammer2021}. The team used a dedicated BlockHammer controller with a Bloom-filter counter threshold of 16 and a modeled RowHammer parameter of 4,096.
