@@ -1,7 +1,7 @@
 \section{Introduction}
 Repeated activation of a DRAM row can accelerate charge loss in adjacent rows and cause bit flips without a write to those rows~\cite{kim2014}. Susceptibility to RowHammer varies by device. At a lower disturbance threshold, a defense must act after fewer activations to prevent a bit flip~\cite{revisiting2020}.
 
-We use Ramulator 2.1 to test whether Graphene, PARA, and BlockHammer reduce modeled bit flips and to measure their effects on DRAM commands and simulated execution time. We also compare multicore mitigation overhead with published Ramulator 2.0 results and benchmark the time each simulator takes to run on the host~\cite{ramulator20}.
+Ramulator 2.1 is used to test whether Graphene, PARA, and BlockHammer reduce modeled bit flips and to measure their effects on DRAM commands and simulated execution time. Multicore mitigation overheads are compared with published Ramulator 2.0 results and the time each simulator takes to run on the host~\cite{ramulator20} is benchmarked.
 
 At a modeled flip threshold of 16, PARA alone and Graphene+PARA each recorded zero flips, compared with nine in the baseline. Their longer runs allowed more periodic refreshes, which may have contributed to the reduction. The flip counts describe the behavior of the simulator's disturbance model.
 
