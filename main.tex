@@ -52,6 +52,8 @@ Alwin Rajkumar\par}
 \vspace*{0.04\textheight}
 \end{titlepage}
 
+\pagenumbering{arabic}
+
 \begin{abstract}
 This report evaluates RowHammer mitigation behavior and simulator performance using Ramulator 2.1, synthetic activation traces, multicore workload experiments, and host-runtime benchmarks. The study compares unprotected execution with Graphene, PARA, Graphene+PARA, and BlockHammer. In the modeled synthetic-flip test, PARA and Graphene+PARA were the only configurations that eliminated modeled flips at a disturbance threshold of 16, although the longer runs also included additional periodic refresh resets. Graphene issued targeted refreshes with lower overhead than PARA, while PARA issued 1,664 victim-row refreshes and increased attacker cycles by 121.0 percent. BlockHammer throttled the workload without victim-row refreshes, reducing activation and read counts while increasing attacker cycles. The multicore study showed qualitative agreement with published Ramulator 2.0 trends: tighter RowHammer thresholds generally reduced normalized weighted speedup. Ramulator 2.1 also completed the random and stream runtime benchmarks faster than Ramulator 2.0, with mean runtime reductions of 26.8 percent and 27.5 percent, respectively. These results characterize modeled and host-level behavior and do not establish physical DRAM bit-flip protection or RISC-V-specific behavior.
 \end{abstract}
@@ -59,9 +61,6 @@ This report evaluates RowHammer mitigation behavior and simulator performance us
 \begin{IEEEkeywords}
 RowHammer, DRAM, Ramulator, Graphene, PARA, BlockHammer, memory systems
 \end{IEEEkeywords}
-
-\clearpage
-\pagenumbering{arabic}
 
 \input{sections/01_introduction.tex}
 \input{sections/02_background.tex}

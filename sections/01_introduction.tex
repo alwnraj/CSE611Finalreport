@@ -1,10 +1,15 @@
 \section{Introduction}
 Repeated activation of a DRAM row can accelerate charge loss in adjacent rows and cause bit flips without a write to those rows~\cite{kim2014}. Susceptibility to RowHammer varies by device. At a lower disturbance threshold, a defense must act after fewer activations to prevent a bit flip~\cite{revisiting2020}.
 
+The memory controller must limit disturbance while continuing to serve reads and writes. Extra refreshes use time that the controller could spend on other DRAM commands. Delaying requests can increase the time a workload waits for memory. Two defenses can therefore produce the same modeled flip count and impose different performance costs.
+
 Ramulator 2.1 is used to test whether Graphene, PARA, and BlockHammer reduce modeled bit flips and to measure their effects on DRAM commands and simulated execution time. Multicore mitigation overheads are compared with published Ramulator 2.0 results and the time each simulator takes to run on the host~\cite{ramulator20} is benchmarked.
+
+Each experiment measures a different part of this tradeoff. The synthetic tests use a baseline with no mitigation to show how each defense changes the behavior of the modeled memory system. The multicore comparison examines whether the performance trends reported for Ramulator 2.0 also appear in Ramulator 2.1. The runtime benchmark measures elapsed time on the host computer. This measure describes how long the researchers wait for a result, while simulated cycles describe time in the modeled system.
 
 At a modeled flip threshold of 16, PARA alone and Graphene+PARA each recorded zero flips, compared with nine in the baseline. Their longer runs allowed more periodic refreshes, which may have contributed to the reduction. The flip counts describe the behavior of the simulator's disturbance model.
 
 \subsection{Individual Contributions}
 Jacob Nance acted as Project Manager and performed the synthetic RowHammer mitigation experiments and the multicore workload performance experiments on his local device. He also wrote the results and analysis sections of the report. 
 
+Alwin Rajkumar prepared the initial LaTeX draft and revised the Introduction and Background and Related Work sections. He also researched and documented how BlockHammer limits the DRAM row activation rate and incorporated the Ramulator 2.0 and 2.1 comparison figures into the report.

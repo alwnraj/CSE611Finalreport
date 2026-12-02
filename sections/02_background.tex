@@ -1,6 +1,12 @@
 \section{Background and Related Work}
 Ramulator models DRAM commands, timing, and memory-controller policies at the cycle level. Ramulator 2.1 expands DRAM and controller support and adds Python-based configuration and validation tools~\cite{ramulator21,ramulatorrepo}. Figure~3 of the Ramulator 2.0 paper reports simulated multicore workload performance across RowHammer thresholds. Table~I reports how long the simulators take to process traces on the host~\cite{ramulator20}.
 
-Graphene tracks frequently activated rows and triggers preventive refresh without a dedicated counter for every DRAM row~\cite{graphene2020}. PARA uses probabilistic refresh of neighboring rows. Its protection and overhead depend on the refresh probability and the disturbance threshold~\cite{kim2014}. The synthetic PARA results come from a single random seed, so variation across seeds remains unknown.
+DRAM cells store data as electrical charge. The charge decreases over time, so the memory controller issues refresh commands at regular intervals. A preventive refresh restores charge to a row that may be affected by disturbance before its next scheduled refresh~\cite{kim2014}. The controller must schedule these extra commands alongside ordinary memory requests.
+
+Graphene tracks frequently activated rows and triggers preventive refresh without a dedicated counter for every DRAM row~\cite{graphene2020}. It uses a limited number of tracking entries to keep the amount of controller state small. When it identifies a frequently activated row, it can issue a preventive refresh to protect a nearby row.
+
+PARA uses probabilistic refresh of neighboring rows. It avoids the need for a dedicated activation table. Its protection and overhead depend on the refresh probability and the disturbance threshold~\cite{kim2014}. A higher refresh probability increases the expected number of preventive refreshes. The synthetic PARA results come from a single random seed, so variation across seeds remains unknown.
 
 BlockHammer limits the activation rate by delaying requests. It uses counting Bloom filters to track rapidly activated rows. Its published design also addresses the effect of an attacker on other workloads running at the same time~\cite{blockhammer2021}.
+
+These mechanisms leave different signs in the simulation statistics. For refresh-based defenses, the number of preventive refresh commands shows how often the controller intervenes. For a throttling defense, the completed request count shows how much work the system served despite the delays. We consider both the amount of work completed and the simulated cycles when comparing performance.
