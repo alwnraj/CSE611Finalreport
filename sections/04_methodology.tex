@@ -4,7 +4,7 @@ The methodology is divided into three experiments: RowHammer mitigation testing,
 
 \subsection{Synthetic RowHammer Mitigation Testing}
 
-The synthetic experiments were conducted using Ramulator 2.1 with the DDR4-VRR memory model, DDR4 8Gb x8 organization, 2400R timing, one rank, FR-FCFS scheduling, all-bank refresh, an open-row policy, and RoBaRaCoCh address mapping. The BHO3 frontend was configured with one core, a 64 KB last-level cache, 16 miss status holding registers (MSHRs), no address translation, and a simulation limit of 2,000,000 cycles~\cite{ramulator611}.
+The synthetic experiments were conducted using Ramulator 2.1 with the DDR4-VRR memory model, DDR4 8Gb x8 organization, 2400R timing, one rank, FR-FCFS scheduling, all-bank refresh, an open-row policy, and RoBaRaCoCh address mapping. The BHO3 frontend was configured with one core, a 64 KB last-level cache, 16 miss status holding registers (MSHRs), no address translation, and a simulation limit of 2,000,000 cycles~\cite{projecttests}
 
 Five configurations were evaluated: no mitigation, Graphene, PARA, Graphene+PARA, and BlockHammer. Graphene was configured with 64 table entries, an activation threshold of 64, and a reset period of 1,000,000 ns. PARA used a probability parameter of 0.2 and a random seed of 142. BlockHammer used a Bloom filter counter threshold of 16 and a design threshold parameter of 4,096.
 
